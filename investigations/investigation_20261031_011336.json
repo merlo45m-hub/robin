@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-10-31T01:13:36.259225",
+  "query": "enemy patrol with waypoints, detection, and wander state",
+  "refined_query": "Godot 4 pattern search: enemy patrol with waypoints, detection, and wander state",
+  "model": "godot4-robin-codegen",
+  "preset": "game_dev",
+  "sources": [
+    {
+      "title": "res://scripts/characters/ZombieBase.gd (None)",
+      "link": "res://scripts/characters/ZombieBase.gd"
+    },
+    {
+      "title": "res://scripts/ui/CharacterSelect.gd (_ready)",
+      "link": "res://scenes/ui/character_select.tscn"
+    },
+    {
+      "title": "res://scripts/gameplay/EndgameExtractionController.gd (None)",
+      "link": "res://scenes/minigames/endgame_extraction.tscn"
+    },
+    {
+      "title": "res://scripts/gameplay/LastStandStationController.gd (None)",
+      "link": "res://scenes/minigames/last_stand_station.tscn"
+    },
+    {
+      "title": "res://scripts/characters/ZombieBear.gd (None)",
+      "link": "res://scenes/characters/zombie_bear.tscn"
+    }
+  ],
+  "summary": "extends ZombieBase\nclass_name ZombiePatrol\n\n## Zombie Patrol \u2014 Autonomous scouting enemy with waypoint patrol & pursuit AI\n## Extends ZombieBase. Follows patrol route waypoints when idle, switches to\n## chase/attack when player enters detection range, and resumes patrol on target loss.\n\n@export var patrol_speed: float = 2.5\n@export var waypoint_reach_threshold: float = 1.0\n@export var wait_at_waypoint_time: float = 2.0\n@export var patrol_waypoints: Array[Vector3] = []\n@export var loop_waypoints: bool = true\n\nvar current_waypoint_idx: int = 0\nvar waypoint_wait_timer: float = 0.0\nvar is_patrolling: bool = true\nvar _patrol_dir: int = 1\n\nfunc _post_ready() -> void:\n\tmax_health = 35\n\tmove_speed = 4.0\n\tdamage = 12\n\tattack_range = 1.6\n\tdetection_range = 22.0\n\tattack_cooldown_time = 1.2\n\tfade_duration = 0.5\n\t\n\t# Generate default patrol radius if none provided in inspector\n\tif patrol_waypoints.is_empty():\n\t\tvar home = global_position\n\t\tpatrol_waypoints.append(home + Vector3(5, 0, 0))\n\t\tpatrol_waypoints.append(home + Vector3(5, 0, 5))\n\t\tpatrol_waypoints.append(home + Vector3(-5, 0, 5))\n\t\tpatrol_waypoints.append(home + Vector3(-5, 0, -5))\n\nfunc _physics_process(delta: float) -> void:\n\tif is_dead:\n\t\tsuper._physics_process(delta)\n\t\treturn\n\n\t# Handle waypoint wait timer\n\tif waypoint_wait_timer > 0.0:\n\t\twaypoint_wait_timer -= delta\n\t\tvelocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)\n\t\tvelocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)\n\t\tmove_and_slide()\n\t\treturn\n\n\t# If no player target, execute patrol behavior\n\tif not target:\n\t\t_process_patrol(delta)\n\telse:\n\t\tsuper._physics_process(delta)\n\nfunc _process_patrol(delta: float) -> void:\n\tif patrol_waypoints.is_empty():\n\t\tcurrent_state = AIState.IDLE\n\t\treturn\n\n\tvar target_wp = patrol_waypoints[current_waypoint_idx]\n\tvar to_wp = target_wp - global_position\n\tto_wp.y = 0.0\n\tvar dist = to_wp.length()\n\n\tif dist <= waypoint_reach_threshold:\n\t\t# Arrived at waypoint: pause briefly then advance\n\t\twaypoint_wait_timer = wait_at_waypoint_time\n\t\t_advance_waypoint()\n\t\tvelocity = Vector3.ZERO\n\t\tcurrent_state = AIState.IDLE\n\telse:\n\t\t# Move toward current waypoint\n\t\tvar move_dir = to_wp.normalized()\n\t\tvelocity.x = move_dir.x * patrol_speed\n\t\tvelocity.z = move_dir.z * patrol_speed\n\t\tif not is_on_floor():\n\t\t\tvelocity.y -= gravity * delta\n\t\tmove_and_slide()\n\t\t\n\t\t# Rotate facing towards movement direction\n\t\tif move_dir.length_squared() > 0.01:\n\t\t\tvar target_rot = atan2(move_dir.x, move_dir.z)\n\t\t\trotation.y = lerp_angle(rotation.y, target_rot, 8.0 * delta)\n\t\t\n\t\tcurrent_state = AIState.CHASE\n\nfunc _advance_waypoint() -> void:\n\tif patrol_waypoints.is_empty():\n\t\treturn\n\tif loop_waypoints:\n\t\tcurrent_waypoint_idx = (current_waypoint_idx + 1) % patrol_waypoints.size()\n\telse:\n\t\tif current_waypoint_idx >= patrol_waypoints.size() - 1:\n\t\t\t_patrol_dir = -1\n\t\telif current_waypoint_idx <= 0:\n\t\t\t_patrol_dir = 1\n\t\tcurrent_waypoint_idx += _patrol_dir\n\nfunc _on_target_lost() -> void:\n\t# Resume patrol when target breaks line of sight\n\ttarget = null\n\twaypoint_wait_timer = 1.0\n"
+}

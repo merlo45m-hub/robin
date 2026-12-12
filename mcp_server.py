@@ -403,6 +403,28 @@ TOOLS: list[types.Tool] = [
         ),
         input_schema={"type": "object", "properties": {}},
     ),
+<<<<<<< HEAD
+=======
+    types.Tool(
+        name="robin_curate_assets",
+        title="Robin CC0 Asset Curation Chain",
+        description=(
+            "Curate CC0 game assets for a user query (e.g. '10 low-poly forest props for a Godot game'), "
+            "search Supabase (text + CLIP), filter by license/style/polycount, run Blender pipeline automation, "
+            "and generate Blender import script + Godot export presets."
+        ),
+        input_schema={
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "User asset request (e.g. 'I need 10 low-poly forest props for a Godot game')",
+                }
+            },
+            "required": ["query"],
+        },
+    ),
+>>>>>>> 82a5347 (feat: add MCP server, asset curation/reporting, pin deps)
 ]
 
 
@@ -510,6 +532,25 @@ async def call_tool(ctx, params: types.CallToolRequestParams) -> types.CallToolR
             )
         return _text_result(render_result(result), structured=result)
 
+<<<<<<< HEAD
+=======
+    if name == "robin_curate_assets":
+        query = args.get("query")
+        if not isinstance(query, str) or not query.strip():
+            return _text_result(
+                "robin_curate_assets requires a non-empty 'query' string.",
+                is_error=True,
+            )
+        try:
+            from asset_curation import RobinAssetCurationChain
+            chain = RobinAssetCurationChain()
+            res = await chain.run(query)
+            return _text_result(json.dumps(res, indent=2), structured=res)
+        except Exception as exc:
+            _log(f"asset curation failed: {exc}\n{traceback.format_exc()}")
+            return _text_result(f"Robin asset curation failed: {exc}", is_error=True)
+
+>>>>>>> 82a5347 (feat: add MCP server, asset curation/reporting, pin deps)
     return _text_result(f"Unknown tool: {name}", is_error=True)
 
 

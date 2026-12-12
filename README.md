@@ -87,6 +87,17 @@ streamlit run ui.py
 
 ---
 
+## Local MCP server / tooling
+
+This fork adds an MCP server and helpers for the deployed VPS stack:
+
+- `mcp_server.py` - MCP server exposing Robin operations; run `python3 mcp_server.py --help` for the tool list/arguments.
+- `asset_curation.py` - helper for curating investigation assets.
+- `gen_report.py` - helper for generating investigation reports.
+- `investigations/` - saved investigation outputs.
+
+Requirements are pinned in `requirements.txt` for the deployed stack.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request if you have major feature updates.
